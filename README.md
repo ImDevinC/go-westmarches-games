@@ -107,6 +107,15 @@ page, err := client.ListCharacters(ctx, westmarches.ListOptions{Page: 2, PageSiz
 // page.Pagination Total, TotalPages, Page, PageSize
 ```
 
+Characters can also be filtered by owning `userId` or linked `discordId`:
+
+```go
+page, err := client.ListCharacters(ctx, westmarches.ListOptions{
+	UserID: "user_abc",
+	DiscordID: "123456789012345678",
+})
+```
+
 To page through the entire result set, use `Walk`. It fetches each page in
 order and invokes your callback as pages arrive, so results are processed
 incrementally instead of being buffered all at once. Return

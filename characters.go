@@ -7,9 +7,16 @@ import (
 	"net/url"
 )
 
-// listCharactersPage fetches one page of characters for CollectAll.
-func (c *Client) listCharactersPage(ctx context.Context, page, pageSize int) (*Page[CharacterSummary], error) {
-	data, err := c.do(ctx, "GET", "/characters"+queryFromOptions(ListOptions{Page: page, PageSize: pageSize}, nil), nil)
+// listCharactersPage fetches one page of characters.
+func (c *Client) listCharactersPage(ctx context.Context, opts ListOptions) (*Page[CharacterSummary], error) {
+	extra := url.Values{}
+	if opts.UserID != "" {
+		extra.Set("userId", opts.UserID)
+	}
+	if opts.DiscordID != "" {
+		extra.Set("discordId", opts.DiscordID)
+	}
+	data, err := c.do(ctx, "GET", "/characters"+queryFromOptions(opts, extra), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -25,10 +32,11 @@ func (c *Client) listCharactersPage(ctx context.Context, page, pageSize int) (*P
 }
 
 // ListCharacters returns all non-deleted characters in the community tied to
-// the API key, ordered by level descending. Pass a closure wrapping this
-// method to Walk or CollectAll to retrieve every page in one call.
+// the API key, ordered by level descending. UserID and DiscordID optionally
+// filter the results. Pass a closure wrapping this method to Walk or CollectAll
+// to retrieve every page in one call.
 func (c *Client) ListCharacters(ctx context.Context, opts ListOptions) (*Page[CharacterSummary], error) {
-	return c.listCharactersPage(ctx, opts.Page, opts.PageSize)
+	return c.listCharactersPage(ctx, opts)
 }
 
 // GetCharacter returns detailed information for a single character, including
