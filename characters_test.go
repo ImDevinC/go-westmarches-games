@@ -54,6 +54,36 @@ func TestListCharacters(t *testing.T) {
 	_ = reqs
 }
 
+func TestListCharactersFilters(t *testing.T) {
+	c, _, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+		if got := query.Get("userId"); got != "user/1" {
+			t.Errorf("userId = %q, want %q", got, "user/1")
+		}
+		if got := query.Get("discordId"); got != "discord 123" {
+			t.Errorf("discordId = %q, want %q", got, "discord 123")
+		}
+		if got := query.Get("page"); got != "2" {
+			t.Errorf("page = %q, want %q", got, "2")
+		}
+		if got := query.Get("pageSize"); got != "25" {
+			t.Errorf("pageSize = %q, want %q", got, "25")
+		}
+		writeJSON(t, w, 200, map[string]any{
+			"success":    true,
+			"data":       []any{},
+			"pagination": map[string]any{"page": 2, "pageSize": 25, "total": 0, "totalPages": 0},
+		})
+	})
+
+	_, err := c.ListCharacters(context.Background(), ListOptions{
+		Page: 2, PageSize: 25, UserID: "user/1", DiscordID: "discord 123",
+	})
+	if err != nil {
+		t.Fatalf("ListCharacters: %v", err)
+	}
+}
+
 func TestGetCharacter(t *testing.T) {
 	c, _, reqs := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
