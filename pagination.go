@@ -5,7 +5,8 @@ import (
 	"errors"
 )
 
-// ListOptions controls pagination for list endpoints.
+// ListOptions controls pagination for list endpoints. UserID and DiscordID
+// additionally filter ListCharacters; they are ignored by other list methods.
 //
 // Page defaults to 1 and PageSize defaults to 500 (max 500) when left zero.
 // Note that the wiki articles endpoint caps its default page size at 100;
@@ -13,6 +14,10 @@ import (
 type ListOptions struct {
 	Page     int
 	PageSize int
+	// UserID filters characters to those owned by this user.
+	UserID string
+	// DiscordID filters characters to those linked to this Discord user.
+	DiscordID string
 }
 
 // ListArticlesOptions controls the wiki articles list endpoint, which
